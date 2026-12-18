@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Duel — a lantern card duel</title>
+<meta name="description" content="An original open-hand card duel against the Keeper of the lantern. Four suits, one trump lantern, no luck you cannot read.">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<header id="topbar">
+  <div class="brand"><span class="brand-mark">◆</span> EMBERFALL <span class="brand-sub">DUEL</span></div>
+  <div id="trick-banner" class="trick-banner">Trick 1</div>
+  <nav class="top-actions">
+    <button id="btn-help" class="ghost-btn" type="button">How to play</button>
+    <button id="btn-sound" class="ghost-btn" type="button" aria-pressed="false">Sound on</button>
+    <button id="btn-restart" class="ghost-btn" type="button">New duel</button>
+  </nav>
+</header>
+
+<main id="table">
+  <!-- Left rail: the two lanterns (life totals) and match state -->
+  <aside id="rail-left" class="rail">
+    <section class="fighter keeper-panel" id="keeper-panel">
+      <div class="fighter-head">
+        <div class="portrait" id="keeper-portrait"></div>
+        <div>
+          <h2>The Keeper</h2>
+          <p class="fighter-tag" id="keeper-tag">Tender of the last lantern</p>
+        </div>
+      </div>
+      <div class="life-row"><span class="life-label">Life</span><div class="life-bar"><div class="life-fill keeper-fill" id="keeper-life-fill"></div></div><strong id="keeper-life">24</strong></div>
+      <div class="chips" id="keeper-chips"></div>
+    </section>
+
+    <section class="fighter you-panel" id="you-panel">
+      <div class="fighter-head">
+        <div class="portrait" id="you-portrait"></div>
+        <div>
+          <h2>You</h2>
+          <p class="fighter-tag">Challenger of the dark road</p>
+        </div>
+      </div>
+      <div class="life-row"><span class="life-label">Life</span><div class="life-bar"><div class="life-fill you-fill" id="you-life-fill"></div></div><strong id="you-life">24</strong></div>
+      <div class="chips" id="you-chips"></div>
+    </section>
+
+    <section class="match-card">
+      <div class="match-row"><span>Deck</span><strong id="deck-count">26</strong></div>
+      <div class="match-row"><span>Discard</span><strong id="discard-count">0</strong></div>
+      <div class="match-row"><span>Tricks won</span><strong id="tricks-won">0 — 0</strong></div>
+      <div class="match-row"><span>Lantern oil (swaps)</span><strong id="oil-count">●●●</strong></div>
+    </section>
+  </aside>
+
+  <!-- Centre: opponent hand, the arena, your hand -->
+  <section id="arena-column">
+    <div class="hand-label"><span>The Keeper's open hand</span><span class="hand-hint">you can read every card he holds</span></div>
+    <div id="keeper-hand" class="hand keeper-hand"></div>
+
+    <div id="arena">
+      <div class="slot-wrap">
+        <div class="slot-label">Keeper</div>
+        <div id="slot-keeper" class="slot"></div>
+        <div class="power-badge" id="power-keeper"></div>
+      </div>
+      <div id="arena-centre">
+        <div id="lantern-box"></div>
+        <div id="trump-label">Ember burns</div>
+        <div id="versus">VS</div>
+      </div>
+      <div class="slot-wrap">
+        <div class="slot-label">You</div>
+        <div id="slot-you" class="slot"></div>
+        <div class="power-badge" id="power-you"></div>
+      </div>
+      <div id="headline" class="headline" hidden></div>
+    </div>
+
+    <div id="message" role="status">Choose a card, then commit it. The Keeper commits at the same moment.</div>
+
+    <div id="your-hand" class="hand your-hand"></div>
+    <div id="controls">
+      <button id="btn-exchange" class="ctl-btn secondary" type="button" disabled>Swap card (oil)</button>
+      <button id="btn-play" class="ctl-btn primary" type="button" disabled>Commit card</button>
+      <span class="keys-hint">Keys 1–7 select · Enter commits · X swaps</span>
+    </div>
+  </section>
+
+  <!-- Right rail: suit gifts and the chronicle -->
+  <aside id="rail-right" class="rail">
+    <section class="legend-card">
+      <h3>The four gifts</h3>
+      <ul id="suit-legend"></ul>
+      <p class="legend-note">Win a trick and your suit's gift fires. A Sovereign (9) fires it twice as hard. The lantern suit adds +3 power and changes every three tricks.</p>
+    </section>
+    <section class="log-card">
+      <h3>Chronicle</h3>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+</main>
+
+<!-- Title screen -->
+<div id="title-screen" class="overlay">
+  <div class="title-inner">
+    <p class="title-kicker">An open-hand card duel</p>
+    <h1>EMBERFALL</h1>
+    <p class="title-sub">D U E L</p>
+    <div id="title-fan" class="title-fan"></div>
+    <p class="title-story">On the dark road stands the Keeper, tender of the last lantern.
+      His hand lies open on the table — every card readable, every trick a decision.
+      Out-read him, gutter his lantern, and walk the road lit.</p>
+    <div class="difficulty-row" id="difficulty-row"></div>
+    <button id="btn-start" class="start-btn" type="button">Light the lantern — begin</button>
+    <p class="title-keys">Mouse or keys 1–7 + Enter · M mutes · R restarts</p>
+  </div>
+</div>
+
+<!-- End screen -->
+<div id="end-screen" class="overlay" hidden>
+  <div class="end-inner">
+    <p class="title-kicker" id="end-kicker">The duel is done</p>
+    <h1 id="end-title">VICTORY</h1>
+    <p class="end-story" id="end-story"></p>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="end-actions">
+      <button id="btn-again" class="start-btn" type="button">Duel again</button>
+      <button id="btn-change" class="ghost-btn big" type="button">Change difficulty</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help-screen" class="overlay" hidden>
+  <div class="help-inner">
+    <h2>How the duel works</h2>
+    <ol>
+      <li><strong>Open hands.</strong> You see all five of the Keeper's cards, and he sees yours. Nothing is hidden — only unread.</li>
+      <li><strong>Commit together.</strong> Pick one of your cards and commit it. The Keeper commits his at the same moment, without seeing your pick.</li>
+      <li><strong>Power wins the trick.</strong> Power is the card's value, +3 if it matches the lantern suit, plus any momentum you have banked. The winner deals 1 + the power difference (capped at +5) as damage, and a winning streak adds more.</li>
+      <li><strong>Suit gifts.</strong> Ember burns for +2, Tide heals 1 and draws, Gale banks +2 momentum for your next card, Stone raises a 3-point shield. Sovereigns (9) double the gift.</li>
+      <li><strong>The lantern moves.</strong> Every three tricks the trump suit changes. Plan around the change — or spend lantern oil to swap a dead card (three swaps per duel).</li>
+      <li><strong>Clashes.</strong> Equal power gutters both sides for 2 damage and banks +1 momentum each.</li>
+      <li><strong>Win</strong> by bringing the Keeper's life to zero before he does the same to you.</li>
+    </ol>
+    <button id="btn-help-close" class="start-btn" type="button">Back to the table</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
