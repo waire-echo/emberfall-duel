@@ -1,4 +1,4 @@
-// EMBERFALL DUEL — entry program (Node 22, standard library only).
+// SKYFORGE MENAGERIE — entry program (Node 22, standard library only).
 //
 // The game itself is the static site under game/ (open game/index.html in a
 // desktop browser; it plays fully offline). This program hands the entry
@@ -33,10 +33,10 @@ try {
     game_path_max_bytes: 1000,
   });
   writeFileSync(join(out, "dossier.json"), dossier);
-  console.log(`emberfall-duel: game, screenshots and dossier.json written to ${out}`);
+  console.log(`skyforge-menagerie: game, screenshots and dossier.json written to ${out}`);
 } catch (err) {
   if (err instanceof DossierError) {
-    console.error(`emberfall-duel: dossier refused — ${err.message}`);
+    console.error(`skyforge-menagerie: dossier refused — ${err.message}`);
     process.exitCode = 1;
   } else {
     throw err;

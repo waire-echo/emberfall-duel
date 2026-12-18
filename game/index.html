@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emberfall Duel — a lantern card duel</title>
-<meta name="description" content="An original open-hand card duel against the Keeper of the lantern. Four suits, one trump lantern, no luck you cannot read.">
+<title>Skyforge Menagerie — fuse living cards, out-read three Skywardens</title>
+<meta name="description" content="A three-Warden campaign card game: open hands, card fusion, rank keywords, drafted relics and living creature cards.">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
 
 <header id="topbar">
-  <div class="brand"><span class="brand-mark">◆</span> EMBERFALL <span class="brand-sub">DUEL</span></div>
+  <div class="brand"><span class="brand-mark">◆</span> SKYFORGE <span class="brand-sub">MENAGERIE</span></div>
   <div id="trick-banner" class="trick-banner">Trick 1</div>
   <nav class="top-actions">
     <button id="btn-help" class="ghost-btn" type="button">How to play</button>
     <button id="btn-sound" class="ghost-btn" type="button" aria-pressed="false">Sound on</button>
-    <button id="btn-restart" class="ghost-btn" type="button">New duel</button>
+    <button id="btn-restart" class="ghost-btn" type="button">New run</button>
   </nav>
 </header>
 
@@ -27,8 +27,8 @@
       <div class="fighter-head">
         <div class="portrait" id="keeper-portrait"></div>
         <div>
-          <h2>The Keeper</h2>
-          <p class="fighter-tag" id="keeper-tag">Tender of the last lantern</p>
+          <h2 id="keeper-name">Bramble Warden</h2>
+          <p class="fighter-tag" id="keeper-tag">Keeper of the lower gate</p>
         </div>
       </div>
       <div class="life-row"><span class="life-label">Life</span><div class="life-bar"><div class="life-fill keeper-fill" id="keeper-life-fill"></div></div><strong id="keeper-life">24</strong></div>
@@ -40,11 +40,17 @@
         <div class="portrait" id="you-portrait"></div>
         <div>
           <h2>You</h2>
-          <p class="fighter-tag">Challenger of the dark road</p>
+          <p class="fighter-tag">Forger of living cards</p>
         </div>
       </div>
       <div class="life-row"><span class="life-label">Life</span><div class="life-bar"><div class="life-fill you-fill" id="you-life-fill"></div></div><strong id="you-life">24</strong></div>
       <div class="chips" id="you-chips"></div>
+    </section>
+
+    <section class="campaign-card">
+      <h3>The sky-road · <span id="campaign-stage">Warden 1 of 3</span></h3>
+      <div id="campaign-pips" class="campaign-pips"></div>
+      <div id="relic-row" class="relic-row"></div>
     </section>
 
     <section class="match-card">
@@ -57,12 +63,12 @@
 
   <!-- Centre: opponent hand, the arena, your hand -->
   <section id="arena-column">
-    <div class="hand-label"><span>The Keeper's open hand</span><span class="hand-hint">you can read every card he holds</span></div>
+    <div class="hand-label"><span id="keeper-hand-label">The Warden's open hand</span><span class="hand-hint">every card readable — fuse to break his line</span></div>
     <div id="keeper-hand" class="hand keeper-hand"></div>
 
     <div id="arena">
       <div class="slot-wrap">
-        <div class="slot-label">Keeper</div>
+        <div class="slot-label" id="slot-keeper-label">Warden</div>
         <div id="slot-keeper" class="slot"></div>
         <div class="power-badge" id="power-keeper"></div>
       </div>
@@ -79,25 +85,26 @@
       <div id="headline" class="headline" hidden></div>
     </div>
 
-    <div id="message" role="status">Choose a card, then commit it. The Keeper commits at the same moment.</div>
+    <div id="message" role="status">Read the Warden's open hand, choose a card — or fuse two — and commit.</div>
 
     <div id="your-hand" class="hand your-hand"></div>
     <div id="controls">
-      <button id="btn-exchange" class="ctl-btn secondary" type="button" disabled>Swap card (oil)</button>
+      <button id="btn-exchange" class="ctl-btn secondary" type="button" disabled>Swap (oil)</button>
+      <button id="btn-fuse" class="ctl-btn fuse" type="button" disabled>⚒ Fuse two cards</button>
       <button id="btn-play" class="ctl-btn primary" type="button" disabled>Commit card</button>
-      <span class="keys-hint">Keys 1–7 select · Enter commits · X swaps</span>
+      <span class="keys-hint">1–7 select · F fuse · Enter commit · X swap</span>
     </div>
   </section>
 
   <!-- Right rail: suit gifts and the chronicle -->
   <aside id="rail-right" class="rail">
     <section class="legend-card">
-      <h3>The four gifts</h3>
+      <h3>Suit gifts · rank keywords</h3>
       <ul id="suit-legend"></ul>
-      <p class="legend-note">Win a trick and your suit's gift fires. A Sovereign (9) fires it twice as hard. The lantern suit adds +3 power and changes every three tricks.</p>
+      <p class="legend-note">Win a trick: gift + keyword fire. <b>Echo</b> 1–2 draw · <b>Pierce</b> 3–4 ignores shield · <b>Drain</b> 5–6 heal 2 · <b>Guard</b> 7–8 +2 shield · <b>Sovereign</b> 9 gift ×2. Lantern suit +3, moves every 3 tricks. <b>Fuse</b> two cards: combined power, both gifts.</p>
     </section>
     <section class="log-card">
-      <h3>Chronicle</h3>
+      <h3>Battle chronicle</h3>
       <ol id="log"></ol>
     </section>
   </aside>
@@ -106,16 +113,19 @@
 <!-- Title screen -->
 <div id="title-screen" class="overlay">
   <div class="title-inner">
-    <p class="title-kicker">An open-hand card duel</p>
-    <h1>EMBERFALL</h1>
-    <p class="title-sub">D U E L</p>
+    <p class="title-kicker">A three-Warden campaign of living cards</p>
+    <h1>SKYFORGE</h1>
+    <p class="title-sub">M E N A G E R I E</p>
     <div id="title-fan" class="title-fan"></div>
-    <p class="title-story">On the dark road stands the Keeper, tender of the last lantern.
-      His hand lies open on the table — every card readable, every trick a decision.
-      Out-read him, gutter his lantern, and walk the road lit.</p>
+    <p class="title-story">Three Skywardens bar the road to dawn, and every hand lies open.
+      <strong>Fuse two living cards</strong> into one strike, draft relics between duels,
+      and out-read them all — nothing is hidden, only unread.</p>
+    <div class="feature-pills">
+      <span>⚔ 3-Warden campaign</span><span>⚒ Card fusion</span><span>♛ Draft relics &amp; Sovereigns</span><span>◉ Open-hand duels</span>
+    </div>
     <div class="difficulty-row" id="difficulty-row"></div>
-    <button id="btn-start" class="start-btn" type="button">Light the lantern — begin</button>
-    <p class="title-keys">Mouse or keys 1–7 + Enter · M mutes · R restarts</p>
+    <button id="btn-start" class="start-btn" type="button">Climb the sky-road — begin</button>
+    <p class="title-keys">Mouse or keys 1–7 · F fuse · Enter commit · M mute · R new run</p>
   </div>
 </div>
 
@@ -126,8 +136,12 @@
     <h1 id="end-title">VICTORY</h1>
     <p class="end-story" id="end-story"></p>
     <div class="end-stats" id="end-stats"></div>
+    <div id="draft-box" hidden>
+      <p class="draft-title">Draft one boon for the road ahead</p>
+      <div id="draft-row" class="draft-row"></div>
+    </div>
     <div class="end-actions">
-      <button id="btn-again" class="start-btn" type="button">Duel again</button>
+      <button id="btn-again" class="start-btn" type="button">New run</button>
       <button id="btn-change" class="ghost-btn big" type="button">Change difficulty</button>
     </div>
   </div>
@@ -136,7 +150,62 @@
 <!-- Help -->
 <div id="help-screen" class="overlay" hidden>
   <div class="help-inner">
-    <h2>How the duel works</h2>
+    <h2>How the sky-road works</h2>
+    <ol>
+      <li><strong>The run.</strong> Three Skywardens, one road. Your life, deck and relics carry between duels; lose once and the run ends. After each victory, draft one of three boons.</li>
+      <li><strong>Open hands.</strong> You see all five of the Warden's cards, and he sees yours. Nothing is hidden — only unread.</li>
+      <li><strong>Commit together.</strong> Pick a card and commit it. The Warden commits at the same moment, without seeing your pick. Higher power wins the trick and deals damage; streaks add more.</li>
+      <li><strong>Fuse (F).</strong> Forge two of your cards into one strike: combined power −2, trump if either half matches the lantern, and on a win <em>both</em> suit gifts and <em>both</em> keywords fire. It costs the extra card — spend it to break a line you cannot beat singly.</li>
+      <li><strong>Suit gifts.</strong> Ember burns +2, Tide heals 1 and draws, Gale banks +2 momentum, Stone raises 3 shield. Sovereigns (9) double the gift.</li>
+      <li><strong>Rank keywords.</strong> Echo (1–2) draws, Pierce (3–4) ignores shield, Drain (5–6) heals 2, Guard (7–8) adds shield. Small cards are tools, not trash.</li>
+      <li><strong>The lantern moves.</strong> Trump suit +3 power, changing every three tricks. Lantern oil swaps a dead card (three per duel).</li>
+      <li><strong>Clashes.</strong> Equal power: both take 2 and bank +1 momentum.</li>
+    </ol>
+    </section>
+  </aside>
+</main>
+
+<!-- Title screen -->
+<div id="title-screen" class="overlay">
+  <div class="title-inner">
+    <p class="title-kicker">A three-Warden campaign of living cards</p>
+    <h1>SKYFORGE</h1>
+    <p class="title-sub">M E N A G E R I E</p>
+    <div id="title-fan" class="title-fan"></div>
+    <p class="title-story">Three Skywardens bar the road to dawn, and every hand lies open.
+      <strong>Fuse two living cards</strong> into one strike, draft relics between duels,
+      and out-read them all — nothing is hidden, only unread.</p>
+    <div class="feature-pills">
+      <span>⚔ 3-Warden campaign</span><span>⚒ Card fusion</span><span>♛ Draft relics &amp; Sovereigns</span><span>◉ Open-hand duels</span>
+    </div>
+    <div class="difficulty-row" id="difficulty-row"></div>
+    <button id="btn-start" class="start-btn" type="button">Climb the sky-road — begin</button>
+    <p class="title-keys">Mouse or keys 1–7 · F fuse · Enter commit · M mute · R new run</p>
+  </div>
+</div>
+
+<!-- End screen -->
+<div id="end-screen" class="overlay" hidden>
+  <div class="end-inner">
+    <p class="title-kicker" id="end-kicker">The duel is done</p>
+    <h1 id="end-title">VICTORY</h1>
+    <p class="end-story" id="end-story"></p>
+    <div class="end-stats" id="end-stats"></div>
+    <div id="draft-box" hidden>
+      <p class="draft-title">Draft one boon for the road ahead</p>
+      <div id="draft-row" class="draft-row"></div>
+    </div>
+    <div class="end-actions">
+      <button id="btn-again" class="start-btn" type="button">New run</button>
+      <button id="btn-change" class="ghost-btn big" type="button">Change difficulty</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help-screen" class="overlay" hidden>
+  <div class="help-inner">
+    <h2>How the sky-road works</h2>
     <ol>
       <li><strong>Open hands.</strong> You see all five of the Keeper's cards, and he sees yours. Nothing is hidden — only unread.</li>
       <li><strong>Commit together.</strong> Pick one of your cards and commit it. The Keeper commits his at the same moment, without seeing your pick.</li>

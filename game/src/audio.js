@@ -4,12 +4,12 @@
 
 let ctx = null;
 let muted = false;
-try { muted = localStorage.getItem("emberfall-muted") === "1"; } catch { /* file:// may refuse */ }
+try { muted = localStorage.getItem("skyforge-muted") === "1"; } catch { /* file:// may refuse */ }
 
 export function isMuted() { return muted; }
 export function toggleMuted() {
   muted = !muted;
-  try { localStorage.setItem("emberfall-muted", muted ? "1" : "0"); } catch { /* ignore */ }
+  try { localStorage.setItem("skyforge-muted", muted ? "1" : "0"); } catch { /* ignore */ }
   return muted;
 }
 
@@ -72,6 +72,28 @@ export const sfx = {
   damage() { tone(82, { dur: 0.28, gain: 0.16, slide: 55 }); noise({ dur: 0.12, gain: 0.05, from: 700, to: 200 }); },
   trump() { tone(659.25, { type: "triangle", dur: 0.3, gain: 0.08 }); tone(987.77, { type: "sine", dur: 0.4, gain: 0.06, delay: 0.09 }); },
   exchange() { noise({ dur: 0.18, gain: 0.07, from: 1200, to: 2800 }); },
+  fuse() { tone(392, { type: "triangle", dur: 0.3, gain: 0.1, slide: 784 }); tone(587.33, { type: "sine", dur: 0.42, gain: 0.1, delay: 0.1, slide: 1174.66 }); noise({ dur: 0.35, gain: 0.06, from: 900, to: 4200 }); },
+  draft() { [659.25, 880, 1318.5].forEach((f, i) => tone(f, { type: "sine", dur: 0.4, gain: 0.09, delay: i * 0.09 })); },
+  revive() { [523.25, 783.99, 1046.5, 1568].forEach((f, i) => tone(f, { type: "triangle", dur: 0.5, gain: 0.1, delay: i * 0.11 })); },
   victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, { type: "triangle", dur: 0.45, gain: 0.11, delay: i * 0.13 })); },
   defeat() { [392, 329.63, 261.63, 196].forEach((f, i) => tone(f, { type: "triangle", dur: 0.5, gain: 0.09, delay: i * 0.16 })); },
 };
+
+// A slow sky-road arpeggio under the duel. Starts on the player's first
+// click (browser autoplay rules), stops when muted.
+let musicTimer = null;
+const SCALE = [261.63, 329.63, 392, 493.88, 587.33, 783.99];
+export function startMusic() {
+  if (musicTimer) return;
+  let step = 0;
+  const tick = () => {
+    if (!muted) {
+      const f = SCALE[[0, 2, 4, 3, 5, 4, 2, 1][step % 8]];
+      tone(f, { type: "sine", dur: 1.6, gain: 0.028 });
+      if (step % 4 === 0) tone(f / 2, { type: "triangle", dur: 2.4, gain: 0.03 });
+    }
+    step++;
+  };
+  tick();
+  musicTimer = setInterval(tick, 1150);
+}
